@@ -12,7 +12,7 @@ Only when Sami asked to commit/push. One focused step per PR.
 3. **Docs** with the `docs-sync` skill: the docs for this change go in the same commit, plus a new row in `docs/changelog.md`.
 4. **Commit** with a conventional message: `<type>(<scope>): <what>` - types `feat|fix|test|docs|ci|perf|refactor|chore`, scope = module (`booking`, `gateway`, `frontend`, `common`, `infra`...). Body: why, and any numbers that changed.
 5. **Push**: `git push -u origin <branch>`.
-6. **Open the PR** with `gh pr create`. Body:
+6. **Open the PR** with `gh pr create` (if GraphQL is blocked, e.g. in a cloud session: `gh api repos/samiba10/grand-hotel-booking/pulls -f title=... -f head=<branch> -f base=main -f body=...`). Body:
    - What and why (2-4 lines)
    - How it was verified (commands + results)
    - Docs updated (files)
