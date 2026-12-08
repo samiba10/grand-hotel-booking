@@ -27,3 +27,4 @@ Documentation is updated in the same commit as the code it describes.
 | 22 | Demo video (README player + docs page), docs site on GitHub Pages | README, demo |
 | 23 | Live demo link; first-deploy lessons (Railway) | README, deployment |
 | 24 | nginx resolves the gateway per request; frontend deploys after the backend | deployment |
+| 25 | Repo guidance for Claude Code: CLAUDE.md (stack, layout, commands, invariants, workflow) and skills `verify`, `ship-pr`, `docs-sync` in `.claude/skills/` | changelog |
