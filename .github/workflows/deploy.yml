@@ -1,12 +1,9 @@
 name: Deploy
 
-# Continuous deployment: every green CI run on main ships to Railway, then a smoke test runs
-# against the public URL. Manual trigger for redeploys.
+# Deployment to Railway, then a smoke test against the public URL.
+# Manual only since 8 Dec 2026: the hosted demo was retired (see docs/decisions.md, ADR 10).
+# It ran on every green CI run on main from step 23 to step 25.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -15,7 +12,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     container: ghcr.io/railwayapp/cli:latest
     environment:

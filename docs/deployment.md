@@ -1,5 +1,11 @@
 # Deployment (CI/CD to Railway)
 
+!!! note "Status: retired on 8 Dec 2026"
+    The app is no longer hosted. The Railway trial ended, and the deploy after step 25 failed with
+    "Your trial has expired". `deploy.yml` now runs only by hand. This page records how the pipeline
+    worked from step 23 to step 25. To try the app, run it with Docker ([Getting started](getting-started.md)).
+    See [ADR 10](decisions.md#10-no-hosted-demo).
+
 ```mermaid
 flowchart LR
   PR[Pull request] --> CI1[CI: backend, frontend, docker]

@@ -2,7 +2,7 @@
 
 Hotel booking platform built as microservices. It started as a 5-hour take-home (submitted 4 Nov 2026)
 and is now a portfolio project. Owner: Sami (GitHub `samiba10`).
-Live: https://frontend-production-8084a.up.railway.app - Docs: https://samiba10.github.io/grand-hotel-booking/
+Not hosted (Railway demo retired 8 Dec 2026, ADR 10); run it with `make up`. Docs: https://samiba10.github.io/grand-hotel-booking/
 
 ## Working with Sami
 - Explain plans and steps to Sami in **Hebrew**. Code, comments, commits, PRs and docs stay in **English**.
@@ -56,7 +56,7 @@ Single backend module: `mvn -B -ntp -pl services/booking-service -am verify`.
 
 ## Workflow
 - Branch from `main`, conventional commit messages (`feat(booking): ...`, `fix(frontend): ...`, `docs: ...`).
-- CI (`.github/workflows/ci.yml`) must be green; PRs are squash-merged. A green merge to `main`
-  deploys to Railway (`deploy.yml`) and runs the smoke test against production.
+- CI (`.github/workflows/ci.yml`) must be green; PRs are squash-merged. Nothing deploys on merge:
+  `deploy.yml` (Railway + production smoke test) is manual only since the hosted demo was retired.
 - Skills in `.claude/skills/`: `verify` (run checks before claiming done), `ship-pr` (branch -> PR),
   `docs-sync` (what docs to update for a change).
