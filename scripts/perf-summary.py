@@ -28,6 +28,9 @@ def main(results: pathlib.Path) -> int:
     ok = True
 
     runs = sorted(results.glob("contention-*.json"))
+    if not runs:
+        print("No contention results found: k6 did not write its summary (see the k6 step log).")
+        return 1
     if runs:
         lines += [
             "**Booking contention**: 50 VUs, 500 attempts racing for 10 room/date slots.",
