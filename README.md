@@ -87,6 +87,7 @@ All ten decisions: [Decisions](docs/decisions.md).
 | Booking contention: 500 attempts from 50 virtual users for 10 room/date slots (k6, PostgreSQL) | exactly **10** bookings, 490 clean `409`s, **0** `5xx` |
 | Availability search through gateway, booking, pricing, fx and the DB (ramp to 50 users) | p95 **79 ms**, p99 113 ms, 0% errors |
 | Tests | **125** backend (unit, MockMvc through the real security chain, an 8-thread concurrency test), **77** frontend, **4** Playwright browser tests against the full Docker stack; CI runs them on every PR and fails if coverage drops below a module's floor |
+| Fail fast under contention: a taken slot gets its 409 before the pricing call (CI runner, 10 runs each side) | contention p50 325 -> **168 ms** (-48%), p95 694 -> **508 ms** (-27%), still exactly 10 bookings |
 | Bugs found by running the real stack | 5, each fixed in its own PR ([list](docs/time-management.md#found-by-integration-fixed-in-their-own-prs)) |
 
 Load tests ran on a MacBook Pro (Intel) with Docker Desktop. Method and raw results:
@@ -94,8 +95,6 @@ Load tests ran on a MacBook Pro (Intel) with Docker Desktop. Method and raw resu
 
 ## What I'd do next
 
-- **Contention p95 is 755 ms**: losers call pricing before they find the room taken. Add a cheap
-  unlocked overlap check so they fail fast, and keep the locked re-check for correctness.
 - **Caching**: availability quotes and the FX rate are the hot path.
 - **Real IdP** (OIDC, for example Keycloak): only `JwtService` changes.
 - **Outbox and a queue** for notifications, when there is an async workflow to justify it.

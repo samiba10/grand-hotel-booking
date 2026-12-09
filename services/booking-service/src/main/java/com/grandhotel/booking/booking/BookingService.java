@@ -77,6 +77,7 @@ public class BookingService {
 
     String currency = settings.resolveCurrency(req.currency());
     Room room = bookableRoom(req.roomId());
+    requireFree(room, dates, NEW_BOOKING); // fail fast: a taken slot never reaches pricing
     PricingQuote quote = quote(room, dates, currency); // remote call BEFORE taking the lock
     Money total = quote.totalFor(room.getRoomType());
 
@@ -112,6 +113,7 @@ public class BookingService {
             + booking.getCheckOut() + " total=" + booking.getTotal().format();
 
     Room room = bookableRoom(req.roomId());
+    requireFree(room, dates, booking.getId()); // fail fast: a taken slot never reaches pricing
     // A booking keeps the currency it was made in; changes are re-priced in that currency.
     PricingQuote quote = quote(room, dates, booking.getTotal().currency());
     Money total = quote.totalFor(room.getRoomType());
@@ -165,9 +167,19 @@ public class BookingService {
   /**
    * Row lock on the room, then the overlap check, then (in the caller) the write - all inside one
    * transaction. A concurrent request for the same room waits here and then sees our booking.
+   * This locked check is what guarantees "no double booking".
    */
   private void lockAndRequireFree(Room room, StayDates dates, long excludeBookingId) {
     rooms.findByIdForUpdate(room.getId());
+    requireFree(room, dates, excludeBookingId);
+  }
+
+  /**
+   * The overlap check on its own. Called once WITHOUT the lock, before pricing, so a request for a
+   * slot that is already taken gets its 409 without a pricing/FX round trip. That pre-check is only
+   * an optimisation: two requests can both pass it, and the locked re-check decides.
+   */
+  private void requireFree(Room room, StayDates dates, long excludeBookingId) {
     if (bookings.countOverlapping(room.getId(), dates.checkIn(), dates.checkOut(), excludeBookingId)
         > 0) {
       throw new ConflictException(
