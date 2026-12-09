@@ -17,6 +17,6 @@ Only when Sami asked to commit/push. One focused step per PR.
    - How it was verified (commands + results)
    - Docs updated (files)
    - Screenshots for UI changes
-7. Tell Sami (in Hebrew) the PR link, what CI will run, and that merging to `main` deploys to Railway and runs the production smoke test. Do not merge unless he asks.
+7. Tell Sami (in Hebrew) the PR link, what CI will run, and that merging to `main` does not deploy anything (the hosted demo is retired; `deploy.yml` is manual only). Do not merge unless he asks.
 
 Never force-push `main`, never rewrite or backdate history.

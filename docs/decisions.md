@@ -39,3 +39,10 @@ Downstream services authorize the real end user, not a "trusted service" identit
 ### 9. In-memory rate limiter
 Correct for one gateway instance. With replicas: Spring Cloud Gateway's Redis `RequestRateLimiter`
 (same token-bucket semantics, shared state).
+
+### 10. No hosted demo
+The Railway trial ended on 8 Dec 2026 and the deploy for step 25 failed. A paid plan for a portfolio
+demo of seven services and two databases is not worth it, and a dead "live demo" link is worse
+than no link. The demo video and a one-command Docker run (`make up`) show the app instead.
+`deploy.yml` and `scripts/railway-setup.sh` stay, but deploy runs only by hand. To host again:
+add `workflow_run` back to `deploy.yml` (see [Deployment](deployment.md)).

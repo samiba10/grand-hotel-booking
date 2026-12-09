@@ -20,7 +20,8 @@ a mocked FX service (integer money end to end), no double booking under 500 para
 
 ## Demo
 
-**Live demo:** https://frontend-production-8084a.up.railway.app (demo users below) - deployed by the CD pipeline on every green merge to `main`.
+Run it locally with Docker (below) to try it yourself; the demo users are listed there. The hosted
+demo on Railway was retired in Dec 2026 ([why](https://samiba10.github.io/grand-hotel-booking/decisions/#10-no-hosted-demo)).
 
 
 https://github.com/user-attachments/assets/PASTE-HERE

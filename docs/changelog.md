@@ -28,3 +28,4 @@ Documentation is updated in the same commit as the code it describes.
 | 23 | Live demo link; first-deploy lessons (Railway) | README, deployment |
 | 24 | nginx resolves the gateway per request; frontend deploys after the backend | deployment |
 | 25 | Repo guidance for Claude Code: CLAUDE.md (stack, layout, commands, invariants, workflow) and skills `verify`, `ship-pr`, `docs-sync` in `.claude/skills/` | changelog |
+| 26 | Hosted demo retired (Railway trial ended): deploy workflow manual only, live links removed | README, decisions (ADR 10), deployment, demo, CLAUDE.md |
