@@ -16,9 +16,10 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
-      // Floors, not targets: just under the measured values (9 Dec 2026). CI fails if coverage drops.
+      // Floors, not targets: just under the measured values (9 Dec 2026: lines 95.5%, branches 89.7%,
+      // functions 86.1%). CI fails if coverage drops.
       // Raise them in the same PR when tests are added; never lower them. See docs/testing.md.
-      thresholds: { lines: 45, statements: 45, branches: 76, functions: 63 },
+      thresholds: { lines: 95, statements: 95, branches: 89, functions: 86 },
     },
   },
 });

@@ -31,3 +31,4 @@ Documentation is updated in the same commit as the code it describes.
 | 26 | Hosted demo retired (Railway trial ended): deploy workflow manual only, live links removed | README, decisions (ADR 10), deployment, demo, CLAUDE.md |
 | 27 | README rewritten as a case study: problem, one architecture diagram, 5 key decisions, measured numbers, next steps; origin stated (5-hour take-home, Nov 2026). Test count corrected to 90 backend + 25 frontend | README, testing |
 | 28 | Coverage in CI: `coverage` job (job summary, PR comment updated in place, badge data on the `badges` branch); fail on drop via `jacoco:check` per-module floors and Vitest thresholds | testing (real per-module numbers + floors), README badges, CLAUDE.md |
+| 30 | Frontend tests for every page, `AuthProvider`, `CurrencyProvider`, route guards and layout: 25 -> 77 tests, lines 45% -> 95.5%; thresholds raised; admin test fixture matches the backend's ADMIN permissions | testing, README |
