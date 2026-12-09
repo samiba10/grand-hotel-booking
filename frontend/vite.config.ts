@@ -12,6 +12,13 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    coverage: { provider: 'v8', reporter: ['text', 'html'], include: ['src/**/*.{ts,tsx}'] },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'json-summary'],
+      include: ['src/**/*.{ts,tsx}'],
+      // Floors, not targets: just under the measured values (9 Dec 2026). CI fails if coverage drops.
+      // Raise them in the same PR when tests are added; never lower them. See docs/testing.md.
+      thresholds: { lines: 45, statements: 45, branches: 76, functions: 63 },
+    },
   },
 });

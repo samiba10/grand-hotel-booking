@@ -36,6 +36,8 @@
     <jjwt.version>0.12.6</jjwt.version>
     <springdoc.version>3.0.0</springdoc.version>
     <jacoco.version>0.8.12</jacoco.version>
+    <!-- Line-coverage floor per module, checked by jacoco:check on `mvn verify`. Modules override it. -->
+    <coverage.line.min>0.00</coverage.line.min>
   </properties>
 
   <dependencyManagement>
@@ -98,6 +100,26 @@
             <id>report</id>
             <phase>verify</phase>
             <goals><goal>report</goal></goals>
+          </execution>
+          <!-- Fail the build if a module's own line coverage drops below its floor. -->
+          <execution>
+            <id>check</id>
+            <phase>verify</phase>
+            <goals><goal>check</goal></goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${coverage.line.min}</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
           </execution>
         </executions>
       </plugin>

@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -12,12 +15,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: maven }
+      # verify = tests + JaCoCo report + jacoco:check (per-module line-coverage floors)
       - run: mvn -B -ntp verify
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage-backend
-          path: '**/target/site/jacoco/'
+          path: '**/target/site/jacoco*/'
 
   frontend:
     runs-on: ubuntu-latest
@@ -28,7 +32,13 @@ jobs:
         with: { node-version: '20', cache: npm, cache-dependency-path: frontend/package-lock.json }
       - run: npm ci
       - run: npm run lint
+      # --coverage also enforces the thresholds in vite.config.ts
       - run: npm test -- --coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-frontend
+          path: frontend/coverage/coverage-summary.json
       - run: npm run build
 
   docker:
@@ -37,3 +47,54 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
+
+  # Coverage table in the job summary and as one PR comment (updated in place);
+  # on main, also the badge data on the `badges` branch.
+  coverage:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: always() && !cancelled()
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: coverage-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: coverage-backend, path: . }
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: { name: coverage-frontend, path: frontend/coverage }
+        continue-on-error: true
+      - name: Build the summary
+        run: |
+          python3 scripts/coverage-summary.py . out
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          pr=${{ github.event.pull_request.number }}
+          id=$(gh api "repos/${{ github.repository }}/issues/$pr/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- coverage-summary -->"))) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@out/summary.md > /dev/null
+          else
+            gh api "repos/${{ github.repository }}/issues/$pr/comments" -F body=@out/summary.md > /dev/null
+          fi
+      - name: Publish badge data (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.backend.result == 'success' && needs.frontend.result == 'success'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir badges && cd badges && git init -q
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin badges; then git checkout -q -b badges FETCH_HEAD; else git checkout -q --orphan badges; fi
+          cp ../out/backend.json ../out/frontend.json .
+          git add backend.json frontend.json
+          git diff --cached --quiet && { echo "badges unchanged"; exit 0; }
+          git commit -q -m "coverage badges for ${GITHUB_SHA::7}"
+          git push -q origin badges
