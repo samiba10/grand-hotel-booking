@@ -13,6 +13,11 @@
   <artifactId>gateway-service</artifactId>
   <description>Edge: transaction/session ids, rate limiting, AuthN, coarse AuthZ, routing, CORS</description>
 
+  <properties>
+    <!-- Line-coverage floor (measured 95.2% (178/187), 9 Dec 2026). Raise it, never lower it. -->
+    <coverage.line.min>0.95</coverage.line.min>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>com.grandhotel</groupId>

@@ -13,6 +13,11 @@
   <artifactId>booking-service</artifactId>
   <description>Rooms, guests, bookings, availability and the audit log</description>
 
+  <properties>
+    <!-- Line-coverage floor (measured 89.3% (384/430), 9 Dec 2026). Raise it, never lower it. -->
+    <coverage.line.min>0.89</coverage.line.min>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>

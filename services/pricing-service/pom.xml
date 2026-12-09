@@ -12,4 +12,9 @@
 
   <artifactId>pricing-service</artifactId>
   <description>Dynamic room pricing: base price x season x occupancy, converted with live FX</description>
+
+  <properties>
+    <!-- Line-coverage floor (measured 97.3% (108/111), 9 Dec 2026). Raise it, never lower it. -->
+    <coverage.line.min>0.97</coverage.line.min>
+  </properties>
 </project>

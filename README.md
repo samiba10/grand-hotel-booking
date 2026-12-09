@@ -1,6 +1,8 @@
 # Grand Hotel Booking Platform
 
 [![CI](https://github.com/samiba10/grand-hotel-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/samiba10/grand-hotel-booking/actions/workflows/ci.yml)
+[![Backend coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/samiba10/grand-hotel-booking/badges/backend.json)](docs/testing.md)
+[![Frontend coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/samiba10/grand-hotel-booking/badges/frontend.json)](docs/testing.md)
 [![Docs](https://img.shields.io/badge/docs-site-blue)](https://samiba10.github.io/grand-hotel-booking/)
 
 A hotel booking platform built as microservices: Spring Boot 4 and Spring Cloud Gateway on the
@@ -81,7 +83,7 @@ All ten decisions: [Decisions](docs/decisions.md).
 |---|---|
 | Booking contention: 500 attempts from 50 virtual users for 10 room/date slots (k6, PostgreSQL) | exactly **10** bookings, 490 clean `409`s, **0** `5xx` |
 | Availability search through gateway, booking, pricing, fx and the DB (ramp to 50 users) | p95 **79 ms**, p99 113 ms, 0% errors |
-| Tests | **90** backend (unit, MockMvc through the real security chain, an 8-thread concurrency test), **25** frontend; CI runs them on every PR |
+| Tests | **90** backend (unit, MockMvc through the real security chain, an 8-thread concurrency test), **25** frontend; CI runs them on every PR and fails if coverage drops below a module's floor |
 | Bugs found by running the real stack | 5, each fixed in its own PR ([list](docs/time-management.md#found-by-integration-fixed-in-their-own-prs)) |
 
 Load tests ran on a MacBook Pro (Intel) with Docker Desktop. Method and raw results:

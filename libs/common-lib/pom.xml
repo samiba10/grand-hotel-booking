@@ -17,6 +17,11 @@
     Servlet-only pieces are optional + conditional so the reactive gateway can use it too.
   </description>
 
+  <properties>
+    <!-- Line-coverage floor (measured 35.4% (98/277), 9 Dec 2026). Raise it, never lower it. -->
+    <coverage.line.min>0.35</coverage.line.min>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
