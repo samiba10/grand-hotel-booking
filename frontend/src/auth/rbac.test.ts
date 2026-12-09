@@ -17,6 +17,6 @@ describe('FE RBAC', () => {
 
   it('any scope applies to every resource', () => {
     expect(canOn(users.staff, 'booking:cancel', 42)).toBe(true);
-    expect(canOn(users.admin, 'booking:cancel', 42)).toBe(false); // admin fixture has no cancel permission
+    expect(canOn(users.readOnly, 'booking:cancel', 42)).toBe(false);
   });
 });

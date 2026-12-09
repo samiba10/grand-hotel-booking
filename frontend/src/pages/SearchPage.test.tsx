@@ -65,7 +65,7 @@ describe('/search', () => {
   });
 
   it('hides booking for users without a create permission', async () => {
-    const { sdk } = renderWithProviders(<SearchPage />, { user: users.admin });
+    const { sdk } = renderWithProviders(<SearchPage />, { user: users.readOnly });
     vi.mocked(sdk.rooms.availability).mockResolvedValue(availability);
 
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));

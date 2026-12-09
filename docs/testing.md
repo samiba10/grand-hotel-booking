@@ -15,7 +15,7 @@ Coverage reports: `<module>/target/site/jacoco/index.html` (backend), `frontend/
 | API / integration (MockMvc through the real security chain + H2) | every endpoint, every status code: 401 / 403 ownership / 404 / 409 double booking / 400 validation / 503 pricing down; audit rows with transaction + session id; tx/session headers |
 | Concurrency | 8 threads book the same room at once -> exactly one booking (`ConcurrentBookingTest`) |
 | Gateway | AuthN filter, route AuthZ, header spoofing, transaction id cannot be forged, session ping-pong, log-injection guard, CORS, 401 with transaction id |
-| Frontend (Vitest + Testing Library) | SDK session ping-pong + error mapping, RBAC own/any, `<Can>`, stay validation, `/search` validation / pricing display / staff-only guest field / hidden Book button, Hebrew switches `dir=rtl` |
+| Frontend (Vitest + Testing Library) | SDK session ping-pong + error mapping, RBAC own/any, `<Can>`, stay validation, Hebrew switches `dir=rtl`; every page: `/search` (validation, pricing, staff-only guest field), `/booking/:id` (change dates, 409 message, cancel only after confirm, read-only without permission, 403 with reference), `/guest/:id` (history, upcoming count, 403), `/admin/audit` (filters, follow a transaction, my session), `/admin/settings` (save, region validation, 400 details), `/login` (required fields, demo users, redirect back, 401); `AuthProvider` (stored token checked with `/me`, fails closed, any 401 logs out), `CurrencyProvider` (region, user choice, fallback); route guards and layout links per role |
 | End to end | `scripts/smoke-test.sh` against the Docker stack |
 | Load | k6, see [Performance](performance.md) |
 
@@ -26,7 +26,7 @@ passes in any order.
 
 **90 backend tests**, all green (`mvn verify` in CI on `main`, 9 Dec 2026): common-lib 17, auth-service 6,
 fx-service 6, pricing-service 11, booking-service 33, gateway-service 17. Earlier versions of these
-docs said 99; that was a miscount. **25 frontend tests** in 7 files (`npm test`).
+docs said 99; that was a miscount. **77 frontend tests** in 15 files (`npm test`).
 
 Measured in CI, 9 Dec 2026:
 
@@ -39,12 +39,13 @@ Measured in CI, 9 Dec 2026:
 | gateway-service | 95.2% (178/187) | 68.5% | 95% |
 | common-lib | 35.4% (98/277), own unit tests only - see below | 45.3% | 35% |
 | **backend, all tests (aggregate)** | **92.9% (1057/1138)** | **75.9%** | - |
-| **frontend** | **45.3% (750/1656)** | **76.2%** | lines 45%, branches 76%, functions 63% |
+| **frontend** | **95.5%** | **89.7%** | lines 95%, branches 89%, functions 86% |
 
-Frontend: pure logic is tested directly (`sdk/http`, `auth/rbac`, `lib/validation`,
-`prefs/currency`, plus `/search` and `<Can>`). React providers (`AuthContext`,
-`CurrencyContext`, `useAsync`) and the booking / guest / audit / settings pages (pages folder 20%)
-are the next target.
+Frontend (45% -> 95.5% of lines on 9 Dec 2026): every page has its own test file, rendered
+through the real route params with a fake SDK. `AuthProvider` runs against a stubbed `fetch`, so
+the token checks go through the real HTTP client. `App.test.tsx` covers the route table, guards
+and layout. What is left uncovered is mostly `sdk/index.ts` (one-line wrappers around the HTTP
+client) and `main.tsx`.
 
 `common-lib` is mostly exercised by the services' integration tests (security chain, request
 context filter, exception handler), which per-module reports do not credit. The `coverage-report`
