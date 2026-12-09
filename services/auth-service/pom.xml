@@ -12,4 +12,9 @@
 
   <artifactId>auth-service</artifactId>
   <description>Mock identity provider: hardcoded demo users, login, JWT issuing, /me with permissions</description>
+
+  <properties>
+    <!-- Line-coverage floor (measured 97.0% (64/66), 9 Dec 2026). Raise it, never lower it. -->
+    <coverage.line.min>0.96</coverage.line.min>
+  </properties>
 </project>

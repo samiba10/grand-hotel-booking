@@ -26,7 +26,7 @@ React Router 6 + Vitest. Docker Compose, k6, GitHub Actions, Railway, MkDocs Mat
 | `services/fx-service` :8084 | mock FX rates with history (internal, not routed) |
 | `frontend` | SPA + nginx. `src/sdk` is the ONLY code that calls `fetch` |
 | `coverage-report` | aggregate JaCoCo report |
-| `perf/k6` | load tests; `scripts/` smoke test + Railway setup |
+| `perf/k6` | load tests; `scripts/` smoke test, Railway setup, `coverage-summary.py` (CI coverage table + badges) |
 | `docs/` | MkDocs site; `docs/decisions.md` = ADRs, `docs/changelog.md` = step log |
 
 ## Commands
@@ -53,6 +53,8 @@ Single backend module: `mvn -B -ntp -pl services/booking-service -am verify`.
 - DELETE on a booking is a soft cancel (status CANCELLED, second DELETE -> 409).
 - Flyway migrations are append-only once merged: add `V<n>__...sql`, never edit an applied one.
 - pricing-service and fx-service stay internal (not routed by the gateway).
+- **Coverage floors are a ratchet**: `coverage.line.min` in each module's `pom.xml` and the thresholds in
+  `frontend/vite.config.ts`. Raise them in the same PR when coverage goes up; never lower them to go green.
 
 ## Workflow
 - Branch from `main`, conventional commit messages (`feat(booking): ...`, `fix(frontend): ...`, `docs: ...`).

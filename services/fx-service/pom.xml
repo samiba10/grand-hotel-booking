@@ -13,6 +13,11 @@
   <artifactId>fx-service</artifactId>
   <description>Mock FX service: exchange rates stored with history, refreshed by a pluggable provider</description>
 
+  <properties>
+    <!-- Line-coverage floor (measured 95.5% (64/67), 9 Dec 2026). Raise it, never lower it. -->
+    <coverage.line.min>0.95</coverage.line.min>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>

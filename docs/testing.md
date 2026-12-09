@@ -28,16 +28,40 @@ passes in any order.
 fx-service 6, pricing-service 11, booking-service 33, gateway-service 17. Earlier versions of these
 docs said 99; that was a miscount. **25 frontend tests** in 7 files (`npm test`).
 
-| Module | Line coverage (own tests) |
-|---|---|
-| auth-service | 97% (57/59) |
-| fx-service | 96% (64/67) |
-| gateway-service | 95% (178/187) |
-| booking-service | 87% (310/355) |
-| pricing-service | 70% (78/111) -> FX client resilience tests added |
-| frontend | 45% lines, 76% branches (re-measured 9 Dec 2026). Pure logic is tested directly (`sdk/http`, `auth/rbac`, `lib/validation`, `prefs/currency`, plus `/search` and `<Can>`); React providers (`AuthContext`, `CurrencyContext`, `useAsync`) and the booking / guest / audit / settings pages (pages folder 20%) are the next target |
-| common-lib | 35% (98/277) own unit tests only - see below |
+Measured in CI, 9 Dec 2026:
+
+| Module | Lines (own tests) | Branches | Floor (CI fails below) |
+|---|---|---|---|
+| auth-service | 97.0% (64/66) | 75.0% | 96% |
+| fx-service | 95.5% (64/67) | 75.0% | 95% |
+| pricing-service | 97.3% (108/111) | 83.3% | 97% |
+| booking-service | 89.3% (384/430) | 78.0% | 89% |
+| gateway-service | 95.2% (178/187) | 68.5% | 95% |
+| common-lib | 35.4% (98/277), own unit tests only - see below | 45.3% | 35% |
+| **backend, all tests (aggregate)** | **92.9% (1057/1138)** | **75.9%** | - |
+| **frontend** | **45.3% (750/1656)** | **76.2%** | lines 45%, branches 76%, functions 63% |
+
+Frontend: pure logic is tested directly (`sdk/http`, `auth/rbac`, `lib/validation`,
+`prefs/currency`, plus `/search` and `<Can>`). React providers (`AuthContext`,
+`CurrencyContext`, `useAsync`) and the booking / guest / audit / settings pages (pages folder 20%)
+are the next target.
 
 `common-lib` is mostly exercised by the services' integration tests (security chain, request
 context filter, exception handler), which per-module reports do not credit. The `coverage-report`
 module aggregates everything: `coverage-report/target/site/jacoco-aggregate/index.html`.
+
+## Coverage in CI
+
+Every CI run shows the table above, built from the real reports:
+
+- **Job summary**: the `coverage` job writes the table to the run's summary page.
+- **PR comment**: the same table as one comment on the PR, updated in place on each push.
+- **Badges**: on `main`, the job writes shields.io endpoint files (`backend.json`, `frontend.json`)
+  to the `badges` branch; the README badges read them.
+- **Fail on drop**: `mvn verify` runs `jacoco:check` against each module's floor
+  (`coverage.line.min` in the module's `pom.xml`), and `npm test -- --coverage` checks the
+  thresholds in `frontend/vite.config.ts`. A PR that lowers coverage below a floor turns CI red.
+
+Floors are a ratchet: set just under the measured value. When tests are added, raise the floor in
+the same PR; never lower it to make a build pass. The table comes from `scripts/coverage-summary.py`.
+
