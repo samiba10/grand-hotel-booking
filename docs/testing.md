@@ -25,9 +25,9 @@ passes in any order.
 
 ## Results
 
-**90 backend tests**, all green (`mvn verify` in CI on `main`, 9 Dec 2026): common-lib 17, auth-service 6,
-fx-service 6, pricing-service 11, booking-service 33, gateway-service 17. Earlier versions of these
-docs said 99; that was a miscount. **77 frontend tests** in 15 files (`npm test`).
+**125 backend tests**, all green (`mvn verify` in CI, 9 Dec 2026): common-lib 52, auth-service 6,
+fx-service 6, pricing-service 11, booking-service 33, gateway-service 17. (Earlier versions of these
+docs said 99 before common-lib got its own tests; the real count then was 90.) **77 frontend tests** in 15 files (`npm test`).
 
 Measured in CI, 9 Dec 2026:
 
@@ -38,8 +38,8 @@ Measured in CI, 9 Dec 2026:
 | pricing-service | 97.3% (108/111) | 83.3% | 97% |
 | booking-service | 89.3% (384/430) | 78.0% | 89% |
 | gateway-service | 95.2% (178/187) | 68.5% | 95% |
-| common-lib | 35.4% (98/277), own unit tests only - see below | 45.3% | 35% |
-| **backend, all tests (aggregate)** | **92.9% (1057/1138)** | **75.9%** | - |
+| common-lib | 85.6% (237/277) | 84.9% | 85% |
+| **backend, all tests (aggregate)** | **93.8% (1068/1138)** | **80.7%** | - |
 | **frontend** | **95.5%** | **89.7%** | lines 95%, branches 89%, functions 86% |
 
 Frontend (45% -> 95.5% of lines on 9 Dec 2026): every page has its own test file, rendered
@@ -48,9 +48,20 @@ the token checks go through the real HTTP client. `App.test.tsx` covers the rout
 and layout. What is left uncovered is mostly `sdk/index.ts` (one-line wrappers around the HTTP
 client) and `main.tsx`.
 
-`common-lib` is mostly exercised by the services' integration tests (security chain, request
-context filter, exception handler), which per-module reports do not credit. The `coverage-report`
-module aggregates everything: `coverage-report/target/site/jacoco-aggregate/index.html`.
+`common-lib` (35% -> 85.6% of lines on 9 Dec 2026) used to be covered mostly by the services'
+integration tests, which per-module reports do not credit. It now has its own unit tests for:
+- the request context: id format, log-injection guard, the filter's MDC and response headers, a
+  `DIRECT` type for calls that bypass the gateway, and an MDC that is cleared even on failure
+- token relay to downstream services, including an explicit `Authorization` header that is not
+  overwritten
+- the JWT filter: valid, invalid and missing tokens
+- every branch of the exception handler (no internals leak on a 500)
+- the auto-configuration: default beans, a replaceable `PermissionResolver`, failing startup on a
+  weak secret, Swagger's bearer button, and shared defaults as the lowest-priority source
+
+What it does not unit-test is the servlet `SecurityFilterChain` bean. That one is covered by every
+service's MockMvc tests through the real chain. The `coverage-report` module aggregates
+everything: `coverage-report/target/site/jacoco-aggregate/index.html`.
 
 ## Coverage in CI
 
