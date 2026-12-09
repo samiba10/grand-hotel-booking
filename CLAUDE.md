@@ -25,6 +25,7 @@ React Router 6 + Vitest. Docker Compose, k6, GitHub Actions, Railway, MkDocs Mat
 | `services/pricing-service` :8083 | price = base x season x occupancy, converts via fx (internal, not routed) |
 | `services/fx-service` :8084 | mock FX rates with history (internal, not routed) |
 | `frontend` | SPA + nginx. `src/sdk` is the ONLY code that calls `fetch` |
+| `e2e` | Playwright browser tests against the Docker stack (run in the `docker` CI job) |
 | `coverage-report` | aggregate JaCoCo report |
 | `perf/k6` | load tests; `scripts/` smoke test, Railway setup, `coverage-summary.py` (CI coverage table + badges) |
 | `docs/` | MkDocs site; `docs/decisions.md` = ADRs, `docs/changelog.md` = step log |
@@ -35,6 +36,7 @@ make test                  # mvn verify (all backend tests + JaCoCo) + frontend 
 cd frontend && npm run lint && npm test -- --coverage && npm run build
 make up / make down        # full stack in Docker (UI :3000, API :8080)
 make smoke                 # end-to-end API check against the running stack
+make e2e                   # Playwright browser tests against the running stack (e2e/)
 make perf / make perf-contention   # k6 benchmarks (need Docker)
 make docs                  # docs site on :8000
 ```

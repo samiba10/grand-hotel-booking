@@ -33,3 +33,4 @@ Documentation is updated in the same commit as the code it describes.
 | 28 | Coverage in CI: `coverage` job (job summary, PR comment updated in place, badge data on the `badges` branch); fail on drop via `jacoco:check` per-module floors and Vitest thresholds | testing (real per-module numbers + floors), README badges, CLAUDE.md |
 | 29 | README demo: placeholder replaced by a thumbnail (`docs/img/demo-thumbnail.png`, from an app screenshot) linking to the video on the docs site | README |
 | 30 | Frontend tests for every page, `AuthProvider`, `CurrencyProvider`, route guards and layout: 25 -> 77 tests, lines 45% -> 95.5%; thresholds raised; admin test fixture matches the backend's ADMIN permissions | testing, README |
+| 31 | Playwright E2E (`e2e/`): booking flow, RBAC, traceability via session and transaction ids; run against the full Docker stack in the `docker` CI job; `make e2e` | testing, README, getting started, CLAUDE.md |
