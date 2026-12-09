@@ -20,10 +20,19 @@ function setup() {
   return { ...renderWithProviders(ui, { user: users.admin, sdk }), reloadSettings };
 }
 
+/**
+ * The form is filled from the loaded settings in a useEffect, one render AFTER the data arrives.
+ * Wait for that render, not just for the data, or a slow CI runner sees empty checkboxes.
+ */
+async function formReady() {
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: 'USD' })).toBeChecked());
+}
+
 describe('/admin/settings', () => {
   it('shows what the pricing chain can quote and what is offered now', async () => {
     setup();
     expect(await screen.findByText('Last change by admin, Dec 1, 2029')).toBeInTheDocument();
+    await formReady();
     expect(screen.getByRole('checkbox', { name: 'USD' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'ILS' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'EUR' })).not.toBeChecked();
@@ -35,7 +44,8 @@ describe('/admin/settings', () => {
     const { sdk, reloadSettings } = setup();
     vi.mocked(sdk.settings.update).mockImplementation(async (body) => ({ ...settings, ...body }));
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'EUR' }));
+    await formReady();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'EUR' }));
     await userEvent.selectOptions(screen.getByLabelText('Default currency'), 'EUR');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -50,7 +60,8 @@ describe('/admin/settings', () => {
 
   it('blocks saving while a region code is not 2 letters', async () => {
     const { sdk } = setup();
-    await userEvent.click(await screen.findByRole('button', { name: 'Add region' }));
+    await formReady();
+    await userEvent.click(screen.getByRole('button', { name: 'Add region' }));
 
     expect(screen.getByText('Use a 2-letter region code')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
@@ -68,7 +79,8 @@ describe('/admin/settings', () => {
 
   it('removes a region mapping', async () => {
     const { sdk } = setup();
-    await userEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    await formReady();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(sdk.settings.update).toHaveBeenCalledWith(expect.objectContaining({ regionCurrencies: {} })));
@@ -76,7 +88,8 @@ describe('/admin/settings', () => {
 
   it('cannot save with no currency offered', async () => {
     setup();
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'USD' }));
+    await formReady();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'USD' }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'ILS' }));
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
@@ -86,7 +99,8 @@ describe('/admin/settings', () => {
     vi.mocked(sdk.settings.update).mockRejectedValue(
       new ApiError(400, 'Validation failed', ['defaultCurrency must be one of the supported currencies'], 'SETTINGS-1'),
     );
-    await userEvent.click(await screen.findByRole('button', { name: 'Save' }));
+    await formReady();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('defaultCurrency must be one of the supported currencies')).toBeInTheDocument();
     expect(screen.queryByText('Settings saved.')).not.toBeInTheDocument();

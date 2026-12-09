@@ -34,4 +34,5 @@ Documentation is updated in the same commit as the code it describes.
 | 29 | README demo: placeholder replaced by a thumbnail (`docs/img/demo-thumbnail.png`, from an app screenshot) linking to the video on the docs site | README |
 | 30 | Frontend tests for every page, `AuthProvider`, `CurrencyProvider`, route guards and layout: 25 -> 77 tests, lines 45% -> 95.5%; thresholds raised; admin test fixture matches the backend's ADMIN permissions | testing, README |
 | 31 | Playwright E2E (`e2e/`): booking flow, RBAC, traceability via session and transaction ids; run against the full Docker stack in the `docker` CI job; `make e2e` | testing, README, getting started, CLAUDE.md |
+| 32 | Flaky frontend test fixed: the settings page fills its form in a `useEffect` after the data loads, and the tests now wait for that render before reading or clicking | changelog |
 | 33 | common-lib unit tests: request context, context filter, token relay, JWT filter, exception handler, ApiError, identity and properties, auto-configuration, shared defaults. 17 -> 52 tests, lines 35.4% -> 85.6%; floor raised to 85% | testing, README |
