@@ -43,13 +43,15 @@ The workflow fails on a correctness break: a 5xx, or a run that does not create 
 It does not fail on latency, because a shared runner is too noisy for that. Compare CI numbers only
 with other CI runs, not with the MacBook numbers above.
 
-Baseline on `main` (9 Dec 2026, PR #39):
+Baseline on `main`'s code (9 Dec 2026, PR #39; two workflow runs, 10 measured contention runs):
 
-| Booking contention p95, 5 runs | Median | Availability p95 | Availability req/s |
-|---|---|---|---|
-| 610, 620, 552, 441, 555 ms | **555 ms** | 62 ms | 115 |
+| Booking contention | Median | Range |
+|---|---|---|
+| p50 | **325 ms** | 265 - 465 ms |
+| p95 | **694 ms** | 560 - 927 ms |
 
-All runs: exactly 10 created, 490 x 409, 0 failed checks.
+All runs: exactly 10 created, 490 x 409, 0 failed checks. Availability p95 was 29 ms in one
+workflow run and 322 ms in the other, on the same code: that is how noisy a shared runner is.
 
 ## Observations and next steps
 
