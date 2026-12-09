@@ -31,6 +31,28 @@ Environment: MacBook Pro (Intel), Docker Desktop: 12 CPUs, 7.8 GB RAM
 | Availability (ramp 0 -> 50 VUs, 80 s) | 8,767 | 109 | 31 ms | 79 ms | 113 ms | 0.00% |
 | Contention (50 VUs, 500 attempts, 10 slots) | 501 | 122 | 315 ms | 755 ms | ~1.1 s | 0 x 5xx - created = **10**, conflicts = 490 |
 
+## Benchmarks in CI
+
+The `Perf` workflow (`.github/workflows/perf.yml`) runs the same k6 scripts against the full
+Docker stack on a GitHub runner. It runs on every PR that touches the booking, pricing, fx or gateway
+code or the benchmarks, and it can also be started by hand. The rate limiter is off, as above.
+Each run does two unmeasured warm-up rounds, five measured contention runs and one availability run,
+and writes a table to the job summary (`scripts/perf-summary.py`).
+
+The workflow fails on a correctness break: a 5xx, or a run that does not create exactly 10 bookings.
+It does not fail on latency, because a shared runner is too noisy for that. Compare CI numbers only
+with other CI runs, not with the MacBook numbers above.
+
+Baseline on `main`'s code (9 Dec 2026, PR #39; two workflow runs, 10 measured contention runs):
+
+| Booking contention | Median | Range |
+|---|---|---|
+| p50 | **325 ms** | 265 - 465 ms |
+| p95 | **694 ms** | 560 - 927 ms |
+
+All runs: exactly 10 created, 490 x 409, 0 failed checks. Availability p95 was 29 ms in one
+workflow run and 322 ms in the other, on the same code: that is how noisy a shared runner is.
+
 ## Observations and next steps
 
 - **Correctness under concurrency holds on PostgreSQL**: 500 parallel attempts for 10 room/date

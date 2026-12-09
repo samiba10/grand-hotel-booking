@@ -60,6 +60,8 @@ Single backend module: `mvn -B -ntp -pl services/booking-service -am verify`.
 
 ## Workflow
 - Branch from `main`, conventional commit messages (`feat(booking): ...`, `fix(frontend): ...`, `docs: ...`).
+- `Perf` workflow (`perf.yml`): k6 on a GitHub runner for PRs that touch service code; compare only
+  CI-to-CI numbers. It fails on correctness (5xx, double booking), not on latency.
 - CI (`.github/workflows/ci.yml`) must be green; PRs are squash-merged. Nothing deploys on merge:
   `deploy.yml` (Railway + production smoke test) is manual only since the hosted demo was retired.
 - Skills in `.claude/skills/`: `verify` (run checks before claiming done), `ship-pr` (branch -> PR),
