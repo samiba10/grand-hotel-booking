@@ -24,7 +24,9 @@ passes in any order.
 
 ## Results
 
-**99 backend tests**, all green (`mvn verify`), plus the frontend suite (`npm test`).
+**90 backend tests**, all green (`mvn verify` in CI on `main`, 9 Dec 2026): common-lib 17, auth-service 6,
+fx-service 6, pricing-service 11, booking-service 33, gateway-service 17. Earlier versions of these
+docs said 99; that was a miscount. **25 frontend tests** in 7 files (`npm test`).
 
 | Module | Line coverage (own tests) |
 |---|---|
@@ -33,7 +35,7 @@ passes in any order.
 | gateway-service | 95% (178/187) |
 | booking-service | 87% (310/355) |
 | pricing-service | 70% (78/111) -> FX client resilience tests added |
-| frontend | 45% lines, 76% branches. Pure logic is tested directly (`sdk/http`, `auth/rbac`, `lib/validation`, `prefs/currency`, plus `/search` and `<Can>`); React providers (`AuthContext`, `CurrencyContext`, `useAsync`) and the booking / guest / audit / settings pages (pages folder 20%) are the next target |
+| frontend | 45% lines, 76% branches (re-measured 9 Dec 2026). Pure logic is tested directly (`sdk/http`, `auth/rbac`, `lib/validation`, `prefs/currency`, plus `/search` and `<Can>`); React providers (`AuthContext`, `CurrencyContext`, `useAsync`) and the booking / guest / audit / settings pages (pages folder 20%) are the next target |
 | common-lib | 35% (98/277) own unit tests only - see below |
 
 `common-lib` is mostly exercised by the services' integration tests (security chain, request
