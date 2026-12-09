@@ -16,7 +16,8 @@ Coverage reports: `<module>/target/site/jacoco/index.html` (backend), `frontend/
 | Concurrency | 8 threads book the same room at once -> exactly one booking (`ConcurrentBookingTest`) |
 | Gateway | AuthN filter, route AuthZ, header spoofing, transaction id cannot be forged, session ping-pong, log-injection guard, CORS, 401 with transaction id |
 | Frontend (Vitest + Testing Library) | SDK session ping-pong + error mapping, RBAC own/any, `<Can>`, stay validation, Hebrew switches `dir=rtl`; every page: `/search` (validation, pricing, staff-only guest field), `/booking/:id` (change dates, 409 message, cancel only after confirm, read-only without permission, 403 with reference), `/guest/:id` (history, upcoming count, 403), `/admin/audit` (filters, follow a transaction, my session), `/admin/settings` (save, region validation, 400 details), `/login` (required fields, demo users, redirect back, 401); `AuthProvider` (stored token checked with `/me`, fails closed, any 401 logs out), `CurrencyProvider` (region, user choice, fallback); route guards and layout links per role |
-| End to end | `scripts/smoke-test.sh` against the Docker stack |
+| End to end (browser) | Playwright (`e2e/`) against the full Docker stack, in the `docker` CI job: booking flow (search, book, change dates checked after a reload, cancel, dashboard), RBAC (guest 1 opening guest 2 -> backend 403 with a `GUEST_READ` reference; admin pages explain the missing permission), traceability (the guest's session id finds `BOOKING_CREATED` in the admin's audit log; its transaction id narrows the log to that one request) |
+| End to end (API) | `scripts/smoke-test.sh` against the Docker stack |
 | Load | k6, see [Performance](performance.md) |
 
 Tests share one in-memory database per service, so each test uses its own date window: the suite
@@ -66,3 +67,14 @@ Every CI run shows the table above, built from the real reports:
 Floors are a ratchet: set just under the measured value. When tests are added, raise the floor in
 the same PR; never lower it to make a build pass. The table comes from `scripts/coverage-summary.py`.
 
+## Browser end-to-end tests
+
+```bash
+make up     # the full stack
+make e2e    # installs Chromium once, runs e2e/tests against http://localhost:3000
+```
+
+CI runs the same tests in the `docker` job: `docker compose up --wait`, then Playwright, with the
+rate limiter on. Stays start on a random date 400-3400 days ahead, so reruns against a local
+database don't collide. On failure CI uploads the Playwright report, traces, videos and the last
+200 log lines of every service. Set `E2E_BASE_URL` to run against another host.

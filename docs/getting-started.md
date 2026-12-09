@@ -5,6 +5,7 @@
 ```bash
 docker compose up --build
 ./scripts/smoke-test.sh
+make e2e                    # Playwright browser tests (needs Node 20+)
 ```
 
 The stack: `postgres`, `fx-service`, `pricing-service`, `booking-service`, `auth-service`,

@@ -2,7 +2,7 @@
 MVN := mvn -B -ntp
 NETWORK := $(notdir $(CURDIR))_default
 
-.PHONY: help build test up down logs smoke perf perf-contention docs
+.PHONY: help build test up down logs smoke e2e perf perf-contention docs
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -26,6 +26,9 @@ logs:            ## Follow logs of all services
 
 smoke:           ## End-to-end API check against the running stack
 	./scripts/smoke-test.sh
+
+e2e:             ## Playwright browser tests against the running stack (make up first)
+	cd e2e && npm ci && npx playwright install chromium && npx playwright test
 
 perf:            ## k6 load test: availability search (rate limit off for the run, back on after)
 	RATE_LIMIT_ENABLED=false docker compose up -d --wait gateway-service
