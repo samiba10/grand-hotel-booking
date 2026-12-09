@@ -62,9 +62,19 @@ workflow run and 322 ms in the other, on the same code: that is how noisy a shar
 - The availability run's 109 req/s is bounded by the load shape (0.2 s think time, ramp), not by
   the system: latency stayed flat at 49 concurrent users. Next: a no-think-time run to find the
   saturation point.
-- Contention p95 (755 ms) is driven by losers calling pricing before discovering the room is
-  taken. Next: a cheap unlocked overlap pre-check to fail fast; keep price -> lock -> re-check for
-  correctness.
+- **Fail fast under contention (9 Dec 2026, PR #40).** Losers used to call pricing (and fx, and
+  the occupancy query) before the locked overlap check told them the room was taken. Now create
+  and update run the overlap check once without the lock, before pricing, and the locked re-check
+  still decides. Measured with the `Perf` workflow, 10 contention runs on each side:
+
+  | Contention | Before (median, range) | After (median, range) | Change |
+  |---|---|---|---|
+  | p50 | 325 ms (265 - 465) | **168 ms** (136 - 221) | -48% |
+  | p95 | 694 ms (560 - 927) | **508 ms** (433 - 721) | -27% |
+
+  Still exactly 10 created in every run. The ranges for p50 don't overlap. p95 improves less
+  because the first burst of 50 concurrent requests all pass the pre-check before the first winner
+  commits; they still pay for pricing and then queue on the room lock.
 - Hot-path caching (availability quotes per room type / dates / occupancy band, FX rate in
   pricing) would cut most of the remaining latency.
 - Rate limiting: run `make perf` with the limiter on - expect 429 + `Retry-After` after the burst.
