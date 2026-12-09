@@ -18,8 +18,8 @@
   </description>
 
   <properties>
-    <!-- Line-coverage floor (measured 35.4% (98/277), 9 Dec 2026). Raise it, never lower it. -->
-    <coverage.line.min>0.35</coverage.line.min>
+    <!-- Line-coverage floor (measured 85.6% (237/277), 9 Dec 2026). Raise it, never lower it. -->
+    <coverage.line.min>0.85</coverage.line.min>
   </properties>
 
   <dependencies>
