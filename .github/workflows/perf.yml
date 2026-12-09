@@ -1,0 +1,69 @@
+name: Perf
+
+# k6 benchmarks against the full Docker stack on a GitHub runner. Runs on PRs that touch the
+# booking or pricing code (or the benchmarks), and by hand. Compare numbers only with other runs
+# of this workflow: a shared CI runner is not the MacBook the numbers in docs/performance.md
+# were first measured on.
+on:
+  pull_request:
+    paths:
+      - 'services/booking-service/src/main/**'
+      - 'services/pricing-service/src/main/**'
+      - 'services/fx-service/src/main/**'
+      - 'services/gateway-service/src/main/**'
+      - 'perf/**'
+      - 'scripts/perf-summary.py'
+      - '.github/workflows/perf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RATE_LIMIT_ENABLED: 'false' # measure the services, not the limiter
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - name: Start the stack
+        run: |
+          docker compose up -d --wait
+          curl -sf http://localhost:8080/actuator/health
+      - name: Warm up (JIT, connection pools)
+        run: |
+          docker run --rm --network "$(basename "$PWD")_default" -v "$PWD/perf:/perf" grafana/k6 run -q \
+            -e BASE_URL=http://gateway-service:8080 /perf/k6/booking-contention.js > /dev/null || true
+      - name: Booking contention, 3 runs
+        run: |
+          mkdir -p perf/results
+          for i in 1 2 3; do
+            docker run --rm --network "$(basename "$PWD")_default" -v "$PWD/perf:/perf" grafana/k6 run -q \
+              -e BASE_URL=http://gateway-service:8080 \
+              --summary-trend-stats "avg,min,med,p(90),p(95),p(99),max" \
+              --summary-export=/perf/results/contention-$i.json /perf/k6/booking-contention.js || true
+          done
+      - name: Availability search
+        run: |
+          docker run --rm --network "$(basename "$PWD")_default" -v "$PWD/perf:/perf" grafana/k6 run -q \
+            -e BASE_URL=http://gateway-service:8080 \
+            --summary-trend-stats "avg,min,med,p(90),p(95),p(99),max" \
+            --summary-export=/perf/results/availability.json /perf/k6/availability.js || true
+      - name: Summary (fails on a correctness break, not on latency)
+        run: python3 scripts/perf-summary.py perf/results | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-results
+          path: perf/results/
+      - if: always()
+        run: docker compose down -v
