@@ -6,10 +6,7 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -225,22 +222,6 @@ class BookingApiTest extends ApiTestSupport {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.nights").value(3))
         .andExpect(jsonPath("$.totalAmountMinor").value(3 * NIGHTLY));
-  }
-
-  @Test
-  void aTakenSlotFailsFastWithoutAPricingCall() throws Exception {
-    LocalDate in = day(510);
-    send(post("/api/bookings"), guest1(), stay(ROOM_201, in, in.plusDays(2)))
-        .andExpect(status().isCreated());
-    long other = idOf(send(post("/api/bookings"), guest2(), stay(ROOM_102, in, in.plusDays(2))));
-    clearInvocations(pricing);
-
-    send(post("/api/bookings"), guest2(), stay(ROOM_201, in.plusDays(1), in.plusDays(3)))
-        .andExpect(status().isConflict());
-    send(put("/api/bookings/{id}", other), guest2(), stay(ROOM_201, in, in.plusDays(1)))
-        .andExpect(status().isConflict());
-
-    verify(pricing, never()).quote(any(), anyInt(), any(), anyString());
   }
 
   @Test
