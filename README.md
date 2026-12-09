@@ -1,9 +1,25 @@
 # Grand Hotel Booking Platform
 
 [![CI](https://github.com/samiba10/grand-hotel-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/samiba10/grand-hotel-booking/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-site-blue)](https://samiba10.github.io/grand-hotel-booking/)
 
-Hotel booking platform built as microservices: **Spring Boot 4 + Spring Cloud Gateway** backend,
-**React + TypeScript + Tailwind** frontend (English / Hebrew RTL), PostgreSQL, Docker.
+A hotel booking platform built as microservices: Spring Boot 4 and Spring Cloud Gateway on the
+backend, React + TypeScript + Tailwind on the frontend (English and Hebrew RTL), PostgreSQL, Docker.
+
+**Origin:** built as a 5-hour take-home for a Senior Full-Stack role (submitted 4 Nov 2026), and
+extended since as a portfolio project. Every step is in the [changelog](docs/changelog.md).
+
+## The problem
+
+A hotel sells each room once per night. The CRUD is the easy part. The hard parts are:
+
+- **No double booking under load.** Many guests race for the last room; exactly one may win.
+- **Money that stays exact.** Prices change by season and occupancy and are converted between
+  ILS and USD, with no floating-point drift.
+- **Access control across services.** A guest sees and changes only their own bookings, staff see
+  everyone's, and every service checks this, not just the edge.
+- **Traceability.** Any request can be followed from the browser through every service to the
+  audit log.
 
 | Search with live pricing (staff) | Change dates (guest) | Cancel (guest) |
 |---|---|---|
@@ -13,20 +29,73 @@ Hotel booking platform built as microservices: **Spring Boot 4 + Spring Cloud Ga
 |---|---|
 | ![Forbidden](docs/img/guest1_search_guest2.png) | ![RTL](docs/img/rtl.png) |
 
-**Highlights:** gateway with AuthN + route-level AuthZ, permission-based RBAC in backend AND
-frontend, transaction id + session id on every request and in the audit log, dynamic pricing with
-a mocked FX service (integer money end to end), no double booking under 500 parallel requests,
-99+ backend tests, k6 benchmarks, Docker, CI.
-
 ## Demo
-
-Run it locally with Docker (below) to try it yourself; the demo users are listed there. The hosted
-demo on Railway was retired in Dec 2026 ([why](https://samiba10.github.io/grand-hotel-booking/decisions/#10-no-hosted-demo)).
-
 
 https://github.com/user-attachments/assets/PASTE-HERE
 
-**Docs site:** https://samiba10.github.io/grand-hotel-booking/
+To try it yourself, [run it with Docker](#run-it-docker---the-supported-way); the demo users are
+listed there. The hosted demo was retired in Dec 2026
+([why](https://samiba10.github.io/grand-hotel-booking/decisions/#10-no-hosted-demo)).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  FE[React SPA + API SDK] -->|JWT, session id| GW[gateway-service<br/>tx id, rate limit,<br/>AuthN, route AuthZ]
+  GW --> AUTH[auth-service<br/>mock IdP, JWT]
+  GW --> BK[booking-service<br/>rooms, bookings, audit<br/>AuthN + fine AuthZ]
+  BK -->|same JWT + tx id| PR[pricing-service<br/>internal]
+  PR --> FX[fx-service<br/>mock rates, internal]
+  BK --> DB1[(bookingdb)]
+  FX --> DB2[(fxdb)]
+```
+
+Pricing and FX have no gateway route; only booking-service calls them. Request sequence, data
+model and the full component diagram: [Architecture](docs/architecture.md).
+
+## Key decisions
+
+1. **One transaction with a row lock against double booking.** Price first (a remote call, outside
+   the lock), then `SELECT ... FOR UPDATE` on the room, an overlap check on `[checkIn, checkOut)`,
+   and the insert, in one transaction. Optimistic locking would need retries in exactly the case
+   that matters. The lock is per room, so other rooms never wait. ([ADR 4](docs/decisions.md))
+2. **Money is an integer end to end.** BIGINT minor units, multipliers in basis points, FX rates
+   in micro-units, overflow-checked math and one rounding rule. ([Pricing & FX](docs/pricing-and-fx.md))
+3. **AuthN is separate from AuthZ, and code checks permissions, not roles.** The gateway
+   authenticates and does coarse route checks; each service authenticates again and checks
+   ownership on the loaded resource (IDOR guard). Adding a role is configuration. The frontend
+   hides what you cannot do, but the backend always decides. ([Security](docs/security.md))
+4. **Every request carries a transaction id and a session id.** The gateway generates the
+   transaction id (a client cannot set it) and passes it, with the user's own JWT, to every
+   downstream call. Both ids are on every log line and audit row. A production 500 was traced
+   across gateway, booking and pricing with one id. ([Auditing](docs/auditing.md))
+5. **Pricing is a pure function.** booking-service passes occupancy to pricing instead of pricing
+   reading bookings, which avoids a circular dependency and keeps pricing easy to test.
+   ([ADR 7](docs/decisions.md))
+
+All ten decisions: [Decisions](docs/decisions.md).
+
+## Numbers
+
+| What | Result |
+|---|---|
+| Booking contention: 500 attempts from 50 virtual users for 10 room/date slots (k6, PostgreSQL) | exactly **10** bookings, 490 clean `409`s, **0** `5xx` |
+| Availability search through gateway, booking, pricing, fx and the DB (ramp to 50 users) | p95 **79 ms**, p99 113 ms, 0% errors |
+| Tests | **90** backend (unit, MockMvc through the real security chain, an 8-thread concurrency test), **25** frontend; CI runs them on every PR |
+| Bugs found by running the real stack | 5, each fixed in its own PR ([list](docs/time-management.md#found-by-integration-fixed-in-their-own-prs)) |
+
+Load tests ran on a MacBook Pro (Intel) with Docker Desktop. Method and raw results:
+[Performance](docs/performance.md). Coverage per module: [Testing](docs/testing.md).
+
+## What I'd do next
+
+- **Contention p95 is 755 ms**: losers call pricing before they find the room taken. Add a cheap
+  unlocked overlap check so they fail fast, and keep the locked re-check for correctness.
+- **Frontend coverage is 45% of lines**: the logic is tested, the pages and React providers are not.
+  Then a Playwright end-to-end run of the booking flow in CI.
+- **Caching**: availability quotes and the FX rate are the hot path.
+- **Real IdP** (OIDC, for example Keycloak): only `JwtService` changes.
+- **Outbox and a queue** for notifications, when there is an async workflow to justify it.
 
 ## Run it (Docker - the supported way)
 
@@ -69,7 +138,8 @@ mvn verify                  # all tests + coverage reports
 Start `fx-service`, `pricing-service`, `booking-service`, `auth-service`, `gateway-service` with
 `mvn -pl services/<name> spring-boot:run` (H2 in memory, no database needed).
 
-## Assignment notes (deliberate deviations)
+<details>
+<summary>Assignment notes (deliberate deviations)</summary>
 
 | Assignment says | This project | Why |
 |---|---|---|
@@ -79,6 +149,8 @@ Start `fx-service`, `pricing-service`, `booking-service`, `auth-service`, `gatew
 | Single microservice (Booking) | Booking + auth, pricing, fx behind a gateway | Gateway, pricing and RBAC bonuses; booking-service alone covers the core |
 
 Full schema mapping: [Architecture - assignment mapping](docs/architecture.md#assignment-schema-mapping).
+
+</details>
 
 ## Documentation
 

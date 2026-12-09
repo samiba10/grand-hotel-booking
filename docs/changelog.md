@@ -29,3 +29,4 @@ Documentation is updated in the same commit as the code it describes.
 | 24 | nginx resolves the gateway per request; frontend deploys after the backend | deployment |
 | 25 | Repo guidance for Claude Code: CLAUDE.md (stack, layout, commands, invariants, workflow) and skills `verify`, `ship-pr`, `docs-sync` in `.claude/skills/` | changelog |
 | 26 | Hosted demo retired (Railway trial ended): deploy workflow manual only, live links removed | README, decisions (ADR 10), deployment, demo, CLAUDE.md |
+| 27 | README rewritten as a case study: problem, one architecture diagram, 5 key decisions, measured numbers, next steps; origin stated (5-hour take-home, Nov 2026). Test count corrected to 90 backend + 25 frontend | README, testing |
