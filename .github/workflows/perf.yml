@@ -40,11 +40,14 @@ jobs:
         run: |
           # k6 runs as a non-root user in its container: the results dir must be writable for it.
           mkdir -p perf/results && chmod 777 perf/results
-          docker run --rm --network "$(basename "$PWD")_default" -v "$PWD/perf:/perf" grafana/k6 run -q \
-            -e BASE_URL=http://gateway-service:8080 /perf/k6/booking-contention.js > /dev/null || true
-      - name: Booking contention, 3 runs
+          # Two unmeasured rounds: without them p95 still falls from run to run (JIT warming up).
+          for i in 1 2; do
+            docker run --rm --network "$(basename "$PWD")_default" -v "$PWD/perf:/perf" grafana/k6 run -q \
+              -e BASE_URL=http://gateway-service:8080 /perf/k6/booking-contention.js > /dev/null 2>&1 || true
+          done
+      - name: Booking contention, 5 measured runs
         run: |
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5; do
             docker run --rm --network "$(basename "$PWD")_default" -v "$PWD/perf:/perf" grafana/k6 run -q \
               -e BASE_URL=http://gateway-service:8080 \
               --summary-trend-stats "avg,min,med,p(90),p(95),p(99),max" \
