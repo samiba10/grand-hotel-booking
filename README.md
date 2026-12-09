@@ -33,7 +33,10 @@ A hotel sells each room once per night. The CRUD is the easy part. The hard part
 
 ## Demo
 
-https://github.com/user-attachments/assets/PASTE-HERE
+[![Watch the demo video (2:43)](docs/img/demo-thumbnail.png)](https://samiba10.github.io/grand-hotel-booking/demo/)
+
+2 min 43 s walkthrough on the docs site: sign in, search with live pricing, book, change dates,
+cancel, and a guest trying to open another guest's booking (backend 403).
 
 To try it yourself, [run it with Docker](#run-it-docker---the-supported-way); the demo users are
 listed there. The hosted demo was retired in Dec 2026
