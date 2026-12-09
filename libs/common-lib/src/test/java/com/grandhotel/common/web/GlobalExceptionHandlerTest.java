@@ -53,7 +53,7 @@ class GlobalExceptionHandlerTest {
 
   @Test
   void businessExceptionsKeepTheirMessage() {
-    assertError(handler.notFound(new NotFoundException("Booking 9 not found"), req), 404, "Booking 9 not found");
+    assertError(handler.notFound(new NotFoundException("Booking", 9), req), 404, "Booking 9 not found");
     assertError(handler.conflict(new ConflictException("Room 105 is taken"), req), 409, "Room 105 is taken");
     assertError(handler.badRequest(new BadRequestException("checkOut must be after checkIn"), req), 400, "checkOut must be after checkIn");
     assertError(handler.unauthorized(new UnauthorizedException("Bad credentials"), req), 401, "Bad credentials");
